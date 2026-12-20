@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.1 - 2026-12-20
+
+### Added
+- Added a latest-release Audiobookshelf API drift checker with local make targets, CI artifacts, and a scheduled GitHub workflow that creates or updates one `abs-api-drift` issue on upstream inventory changes.
+
+### Improved
+- Refreshed the source-backed Audiobookshelf API inventory through v2.39.0 and validated the MCP server against the exact `ghcr.io/advplyr/audiobookshelf:2.39.0` fixture image.
+- CI now checks that committed baseline and generated API inventory files stay consistent.
+- Updated the repo-local API sync skill and inventory documentation for the automated release-drift workflow.
+
+### Fixed
+- Restored Python 3.11 compatibility for the API inventory generator.
+- Allowed ABS integration tests to target a disposable fixture copy with `ABS_FIXTURE_ROOT` and made the scan script fail fast when `sqlite3` is unavailable.
+
 ## 0.6.0 - 2026-07-29
 
 ### Added
