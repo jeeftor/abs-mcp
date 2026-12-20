@@ -279,7 +279,8 @@
       "handler_method": "upload",
       "method": "POST",
       "middleware": [
-        "BackupController.middleware"
+        "BackupController.middleware",
+        "fileUploadParser"
       ],
       "mutates": true,
       "path": "/backups/upload",
@@ -763,7 +764,9 @@
       "handler_method": "uploadCover",
       "method": "POST",
       "middleware": [
-        "LibraryItemController.middleware"
+        "LibraryItemController.middleware",
+        "requireUploadPermission",
+        "fileUploadParser"
       ],
       "mutates": true,
       "path": "/items/:id/cover",
@@ -1454,6 +1457,30 @@
       "admin_likely": false,
       "group": "me",
       "handler_controller": "MeController",
+      "handler_method": "getAllBookmarks",
+      "method": "GET",
+      "middleware": [],
+      "mutates": false,
+      "path": "/me/bookmarks",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "me",
+      "handler_controller": "MeController",
+      "handler_method": "getBookmarksForLibraryItem",
+      "method": "GET",
+      "middleware": [],
+      "mutates": false,
+      "path": "/me/bookmarks/:libraryItemId",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "me",
+      "handler_controller": "MeController",
       "handler_method": "updateUserEReaderDevices",
       "method": "POST",
       "middleware": [],
@@ -1553,10 +1580,22 @@
       "handler_method": "updatePassword",
       "method": "PATCH",
       "middleware": [
-        "this.auth.authRateLimiter"
+        "this.auth.passwordChangeRateLimiter"
       ],
       "mutates": true,
       "path": "/me/password",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "me",
+      "handler_controller": "MeController",
+      "handler_method": "getAllMediaProgress",
+      "method": "GET",
+      "middleware": [],
+      "mutates": false,
+      "path": "/me/progress",
       "path_kind": "literal",
       "source": "server/routers/ApiRouter.js"
     },
@@ -1641,6 +1680,30 @@
       "middleware": [],
       "mutates": false,
       "path": "/me/series/:id/remove-from-continue-listening",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "me",
+      "handler_controller": "MeController",
+      "handler_method": "getSessions",
+      "method": "GET",
+      "middleware": [],
+      "mutates": false,
+      "path": "/me/sessions",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "me",
+      "handler_controller": "MeController",
+      "handler_method": "deleteSession",
+      "method": "DELETE",
+      "middleware": [],
+      "mutates": true,
+      "path": "/me/sessions/:id",
       "path_kind": "literal",
       "source": "server/routers/ApiRouter.js"
     },
@@ -2037,6 +2100,54 @@
       ],
       "mutates": false,
       "path": "/podcasts/:id/search-episode",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "podcasts",
+      "handler_controller": "PodcastController",
+      "handler_method": "batchDeleteEpisodes",
+      "method": "POST",
+      "middleware": [],
+      "mutates": true,
+      "path": "/podcasts/episodes/batch/delete",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "podcasts",
+      "handler_controller": "PodcastController",
+      "handler_method": "batchDownloadEpisodes",
+      "method": "POST",
+      "middleware": [],
+      "mutates": true,
+      "path": "/podcasts/episodes/batch/download",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "podcasts",
+      "handler_controller": "PodcastController",
+      "handler_method": "batchGetEpisodes",
+      "method": "POST",
+      "middleware": [],
+      "mutates": true,
+      "path": "/podcasts/episodes/batch/get",
+      "path_kind": "literal",
+      "source": "server/routers/ApiRouter.js"
+    },
+    {
+      "admin_likely": false,
+      "group": "podcasts",
+      "handler_controller": "PodcastController",
+      "handler_method": "batchUpdateEpisodes",
+      "method": "POST",
+      "middleware": [],
+      "mutates": true,
+      "path": "/podcasts/episodes/batch/update",
       "path_kind": "literal",
       "source": "server/routers/ApiRouter.js"
     },
@@ -2478,7 +2589,10 @@
       "handler_controller": "MiscController",
       "handler_method": "handleUpload",
       "method": "POST",
-      "middleware": [],
+      "middleware": [
+        "requireUploadPermission",
+        "fileUploadParser"
+      ],
       "mutates": true,
       "path": "/upload",
       "path_kind": "literal",
@@ -2635,7 +2749,7 @@
   ],
   "source": {
     "source_path": "server/routers/ApiRouter.js",
-    "source_ref": "e70e4b9d40a6251897e114c4154add8c05ad0944"
+    "source_ref": "v2.39.0@59fedc7ebd3f1b623a335ec14736de6f6d8c0331"
   },
   "summary": {
     "by_group": {
@@ -2654,11 +2768,11 @@
       "items": 26,
       "libraries": 29,
       "logger-data": 1,
-      "me": 18,
+      "me": 23,
       "notificationdata": 1,
       "notifications": 7,
       "playlists": 10,
-      "podcasts": 13,
+      "podcasts": 17,
       "search": 6,
       "series": 2,
       "session": 5,
@@ -2676,13 +2790,13 @@
       "watcher": 1
     },
     "by_method": {
-      "DELETE": 25,
-      "GET": 83,
+      "DELETE": 26,
+      "GET": 87,
       "PATCH": 25,
-      "POST": 65
+      "POST": 69
     },
-    "mutating_routes": 115,
-    "read_only_routes": 83,
-    "total_routes": 198
+    "mutating_routes": 120,
+    "read_only_routes": 87,
+    "total_routes": 207
   }
 }

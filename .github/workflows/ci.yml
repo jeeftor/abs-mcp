@@ -26,6 +26,8 @@ jobs:
             command: go test ./...
           - name: scripts
             command: python3 -m unittest discover -s scripts -p 'test_*.py'
+          - name: inventory
+            command: make abs-api-inventory-check
           - name: build
             command: make build
     steps:

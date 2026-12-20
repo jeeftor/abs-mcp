@@ -86,23 +86,32 @@ def route_label(route_key: tuple[str, str]) -> str:
     return f"{method} {path}"
 
 
-def print_section(title: str, rows: list[str]) -> None:
-    """Print a titled diff section."""
+def format_diff(diff: dict[str, list[str]]) -> str:
+    """Format an inventory diff as Markdown."""
 
-    print(f"\n## {title}")
-    if not rows:
-        print("none")
-        return
-    for row in rows:
-        print(f"- {row}")
+    lines = ["# Audiobookshelf API Inventory Diff"]
+    for title, key in [
+        ("Added Routes", "added"),
+        ("Removed Routes", "removed"),
+        ("Changed Routes", "changed"),
+    ]:
+        rows = diff[key]
+        lines.append(f"\n## {title}")
+        if not rows:
+            lines.append("none")
+        else:
+            lines.extend(f"- {row}" for row in rows)
+
+    change_count = sum(len(rows) for rows in diff.values())
+    lines.append(f"\nTotal changes: {change_count}")
+    return "\n".join(lines)
 
 
-def main() -> None:
-    """Run the inventory diff."""
-
-    args = parse_args()
-    baseline = route_map(load_inventory(args.baseline))
-    generated = route_map(load_inventory(args.generated))
+def diff_inventories(
+    baseline: RouteMap,
+    generated: RouteMap,
+) -> dict[str, list[str]]:
+    """Compare indexed inventories and return added, removed, and changed routes."""
 
     baseline_keys = set(baseline)
     generated_keys = set(generated)
@@ -116,13 +125,24 @@ def main() -> None:
         if fields:
             changed.append(f"{route_label(key)} ({', '.join(fields)})")
 
-    print("# Audiobookshelf API Inventory Diff")
-    print_section("Added Routes", [route_label(key) for key in added])
-    print_section("Removed Routes", [route_label(key) for key in removed])
-    print_section("Changed Routes", changed)
+    return {
+        "added": [route_label(key) for key in added],
+        "removed": [route_label(key) for key in removed],
+        "changed": changed,
+    }
 
-    change_count = len(added) + len(removed) + len(changed)
-    print(f"\nTotal changes: {change_count}")
+
+def main() -> None:
+    """Run the inventory diff."""
+
+    args = parse_args()
+    baseline = route_map(load_inventory(args.baseline))
+    generated = route_map(load_inventory(args.generated))
+    diff = diff_inventories(baseline, generated)
+
+    print(format_diff(diff))
+
+    change_count = sum(len(rows) for rows in diff.values())
     if args.fail_on_change and change_count:
         raise SystemExit(1)
 

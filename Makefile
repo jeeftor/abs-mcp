@@ -1,10 +1,11 @@
 ABS_COMPOSE = docker compose -f test/abs/docker-compose.yml
 ABS_SOURCE_REF ?= local
+ABS_DRIFT_OUTPUT ?= /tmp/abs-mcp-api-drift
 UNIT_TEST_PKGS = ./...
 PYTHON ?= python3
 IMAGE ?= abs-mcp:dev
 
-.PHONY: help build docker-build dev mcp-dev-config mcp-dev-config-read-write test test-unit test-go test-scripts token-efficiency-check abs-test-integration abs-dev-seed abs-dev-init abs-dev-configure abs-dev-up abs-dev-down abs-dev-reset abs-dev-reset-all abs-dev-scan abs-dev-reset-scan abs-ci-smoke abs-dev-capture-baseline abs-dev-restore-baseline abs-dev-wait abs-dev-ps abs-dev-config abs-api-inventory abs-api-inventory-from-router abs-api-inventory-diff abs-api-inventory-check
+.PHONY: help build docker-build dev mcp-dev-config mcp-dev-config-read-write test test-unit test-go test-scripts token-efficiency-check abs-test-integration abs-dev-seed abs-dev-init abs-dev-configure abs-dev-up abs-dev-down abs-dev-reset abs-dev-reset-all abs-dev-scan abs-dev-reset-scan abs-ci-smoke abs-dev-capture-baseline abs-dev-restore-baseline abs-dev-wait abs-dev-ps abs-dev-config abs-api-inventory abs-api-inventory-from-router abs-api-inventory-diff abs-api-inventory-check abs-api-release-drift abs-api-release-drift-check
 
 help:
 	@echo "Available targets:"
@@ -41,6 +42,8 @@ help:
 	@printf "    %-26s %s\n" "abs-api-inventory-from-router" "Generate API inventory from ABS_ROUTER_FILE"
 	@printf "    %-26s %s\n" "abs-api-inventory-diff" "Compare generated API inventory to baseline"
 	@printf "    %-26s %s\n" "abs-api-inventory-check" "Fail when generated API inventory differs from baseline"
+	@printf "    %-26s %s\n" "abs-api-release-drift" "Generate latest-release inventory drift artifacts"
+	@printf "    %-26s %s\n" "abs-api-release-drift-check" "Fail when latest ABS release differs from baseline"
 
 build:
 	@mkdir -p bin
@@ -151,3 +154,9 @@ abs-api-inventory-diff:
 
 abs-api-inventory-check:
 	@scripts/diff_abs_api_inventory.py --fail-on-change
+
+abs-api-release-drift:
+	@$(PYTHON) scripts/check_abs_release_drift.py --output-dir "$(ABS_DRIFT_OUTPUT)"
+
+abs-api-release-drift-check:
+	@$(PYTHON) scripts/check_abs_release_drift.py --output-dir "$(ABS_DRIFT_OUTPUT)" --fail-on-change

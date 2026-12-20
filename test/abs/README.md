@@ -85,7 +85,19 @@ Run the CI-style fixture smoke path:
 make abs-ci-smoke
 ```
 
-This seeds public-domain media, resets runtime/state, restores the committed baseline config, starts both services, waits for them, and scans both libraries.
+This seeds public-domain media, resets runtime/state, restores the committed baseline config, starts both services, waits for them, and scans both libraries. The scan script requires `jq`, `sqlite3`, and `openssl` on the host.
+
+Run the integration tests against the repo fixture:
+
+```bash
+go test -tags=abs_integration ./test/abs/integration -count=1 -v
+```
+
+To test against a disposable copied fixture without resetting this directory, copy `test/abs` elsewhere, start that copy, and point the integration tests at its root:
+
+```bash
+ABS_FIXTURE_ROOT=/path/to/copied-fixture go test -tags=abs_integration ./test/abs/integration -count=1 -v
+```
 
 ## Local Credentials
 

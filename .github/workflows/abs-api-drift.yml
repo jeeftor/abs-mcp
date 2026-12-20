@@ -1,0 +1,96 @@
+name: ABS API Drift
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: abs-api-drift
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check upstream Audiobookshelf API drift
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Generate latest-release inventory diff
+        id: drift
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          output_dir="$RUNNER_TEMP/abs-api-drift"
+          mkdir -p "$output_dir"
+
+          set +e
+          python3 scripts/check_abs_release_drift.py --output-dir "$output_dir" --fail-on-change
+          status=$?
+          set -e
+
+          if [ "$status" -gt 1 ]; then
+            echo "ABS release drift check failed with status $status" >&2
+            exit "$status"
+          fi
+
+          echo "output_dir=$output_dir" >> "$GITHUB_OUTPUT"
+          if [ "$status" -eq 1 ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload drift artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: abs-api-drift
+          path: ${{ runner.temp }}/abs-api-drift
+          if-no-files-found: ignore
+
+      - name: Ensure drift label exists
+        if: steps.drift.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create abs-api-drift \
+            --color BFD4F2 \
+            --description "Audiobookshelf upstream API inventory drift" \
+            --force
+
+      - name: Find existing open drift issue
+        if: steps.drift.outputs.changed == 'true'
+        id: issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          number=$(gh issue list --label abs-api-drift --state open --limit 1 --json number --jq '.[0].number // empty')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update drift issue
+        if: steps.drift.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
+          OUTPUT_DIR: ${{ steps.drift.outputs.output_dir }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          body_file="$RUNNER_TEMP/abs-api-drift-issue.md"
+          cp "$OUTPUT_DIR/issue-body.md" "$body_file"
+          printf '\nWorkflow run: %s\n' "$RUN_URL" >> "$body_file"
+          title="Audiobookshelf API drift detected"
+
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue edit "$ISSUE_NUMBER" --title "$title" --body-file "$body_file"
+            echo "Updated existing drift issue #$ISSUE_NUMBER"
+          else
+            gh issue create --title "$title" --label abs-api-drift --body-file "$body_file"
+          fi

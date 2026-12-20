@@ -31,7 +31,8 @@ type fixtureEnv struct {
 func TestABSFixtureLibrariesAndItems(t *testing.T) {
 	ctx := context.Background()
 	repoRoot := findRepoRoot(t)
-	env := loadFixtureEnv(t, filepath.Join(repoRoot, "test", "abs", ".env.testing"))
+	fixtureDir := integrationFixtureRoot(repoRoot)
+	env := loadFixtureEnv(t, filepath.Join(fixtureDir, ".env.testing"))
 
 	if os.Getenv("ABS_INTEGRATION_SETUP") == "1" {
 		runFixtureSetup(t, repoRoot)
@@ -177,7 +178,8 @@ func TestABSFixtureLibrariesAndItems(t *testing.T) {
 func TestMCPServerAgainstABSFixture(t *testing.T) {
 	ctx := context.Background()
 	repoRoot := findRepoRoot(t)
-	env := loadFixtureEnv(t, filepath.Join(repoRoot, "test", "abs", ".env.testing"))
+	fixtureDir := integrationFixtureRoot(repoRoot)
+	env := loadFixtureEnv(t, filepath.Join(fixtureDir, ".env.testing"))
 
 	command := exec.CommandContext(ctx, "go", "run", "./cmd/abs-mcp")
 	command.Dir = repoRoot
@@ -1249,7 +1251,7 @@ func TestMCPServerAgainstABSFixture(t *testing.T) {
 		t.Fatalf("expected ABS item scan result, got %#v", scanItem)
 	}
 
-	removedFixtureFile := removeFirstLibraryMediaFile(t, ctx, repoRoot, env.PlainURL, env.Token, audioLibrary.ID)
+	removedFixtureFile := removeFirstLibraryMediaFile(t, ctx, fixtureDir, env.PlainURL, env.Token, audioLibrary.ID)
 	t.Logf("removed fixture file to create ABS missing-item issue: %s", removedFixtureFile)
 	rescanAfterRemoveResult, err := mutatingSession.CallTool(ctx, &mcp.CallToolParams{
 		Name: "abs_scan_library_and_wait",
@@ -1385,7 +1387,7 @@ func findScannableItemID(t *testing.T, ctx context.Context, baseURL string, toke
 func removeFirstLibraryMediaFile(
 	t *testing.T,
 	ctx context.Context,
-	repoRoot string,
+	fixtureRoot string,
 	baseURL string,
 	token string,
 	libraryID string,
@@ -1409,7 +1411,7 @@ func removeFirstLibraryMediaFile(
 			if libraryFile.Metadata.Path == "" {
 				continue
 			}
-			hostPath := filepath.Join(repoRoot, "test", "abs", "runtime", "plain", strings.TrimPrefix(libraryFile.Metadata.Path, "/"))
+			hostPath := filepath.Join(fixtureRoot, "runtime", "plain", strings.TrimPrefix(libraryFile.Metadata.Path, "/"))
 			if err := os.Remove(hostPath); err != nil {
 				t.Fatalf("remove fixture media file %s: %v", hostPath, err)
 			}
@@ -1509,6 +1511,16 @@ func requiredIntEnv(t *testing.T, values map[string]string, key string) int {
 		t.Fatalf("parse %s=%q as integer: %v", key, value, err)
 	}
 	return parsed
+}
+
+func integrationFixtureRoot(repoRoot string) string {
+	if fixtureRoot := os.Getenv("ABS_FIXTURE_ROOT"); fixtureRoot != "" {
+		if filepath.IsAbs(fixtureRoot) {
+			return fixtureRoot
+		}
+		return filepath.Join(repoRoot, fixtureRoot)
+	}
+	return filepath.Join(repoRoot, "test", "abs")
 }
 
 func findRepoRoot(t *testing.T) string {

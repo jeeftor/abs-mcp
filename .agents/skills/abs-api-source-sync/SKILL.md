@@ -20,8 +20,15 @@ bounded, typed, agent-safe workflows.
 
 ## Workflow
 
-1. Identify the Audiobookshelf source revision under review.
-2. Generate or update inventory with `make abs-api-inventory` or
+1. Identify the Audiobookshelf source revision under review. For the latest
+   upstream release, prefer `make abs-api-release-drift` or
+   `make abs-api-release-drift-check`; these download the release source, write
+   inventory/diff artifacts, and do not require a local Audiobookshelf checkout.
+   The scheduled `.github/workflows/abs-api-drift.yml` workflow uses the same
+   checker and creates or updates one open `abs-api-drift` issue when upstream
+   drift is detected.
+2. When reviewing a specific checkout or router file instead, generate or update
+   inventory with `make abs-api-inventory` or
    `make abs-api-inventory-from-router`.
 3. Compare generated inventory to baseline with `make abs-api-inventory-diff`.
 4. Classify changes as new, removed, path/method changed, auth changed, request

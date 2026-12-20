@@ -346,7 +346,8 @@ def markdown_cell(value: str) -> str:
 
     if not value:
         return ""
-    return f"`{value.replace('|', '\\|')}`"
+    escaped = value.replace("|", "\\|")
+    return f"`{escaped}`"
 
 
 def main() -> None:

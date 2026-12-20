@@ -327,6 +327,10 @@ if ! command -v jq >/dev/null 2>&1; then
 	printf 'jq is required for ABS scan polling.\n' >&2
 	exit 1
 fi
+if ! command -v sqlite3 >/dev/null 2>&1; then
+	printf 'sqlite3 is required for ABS scan library discovery.\n' >&2
+	exit 1
+fi
 if ! command -v openssl >/dev/null 2>&1; then
 	printf 'openssl is required for ABS API key token generation.\n' >&2
 	exit 1

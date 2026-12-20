@@ -20,10 +20,10 @@ Keep the MCP server aligned with Audiobookshelf API changes by reading Audiobook
 
 ## Workflow
 
-1. Identify the Audiobookshelf source revision under review.
+1. Identify the Audiobookshelf source revision under review. For the latest upstream release, prefer `make abs-api-release-drift` or `make abs-api-release-drift-check`; these download the release source and write inventory/diff artifacts without requiring a local Audiobookshelf checkout. The scheduled `.github/workflows/abs-api-drift.yml` workflow creates or updates one open `abs-api-drift` issue when drift is detected.
 2. Inspect `server/routers/ApiRouter.js` for route declarations.
 3. Inspect handler methods in `server/controllers/`.
-4. Generate or update `docs/api-inventory/generated/abs-api-inventory.json` with `make abs-api-inventory` or `make abs-api-inventory-from-router`.
+4. Generate or update `docs/api-inventory/generated/abs-api-inventory.json` with `make abs-api-inventory` or `make abs-api-inventory-from-router` when reviewing a specific checkout or router file.
 5. Diff generated inventory against the committed baseline with `make abs-api-inventory-diff`.
 6. Classify endpoint changes:
    - new endpoint

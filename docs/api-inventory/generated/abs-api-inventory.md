@@ -1,10 +1,10 @@
 # Audiobookshelf API Inventory
 
-- Source ref: `e70e4b9d40a6251897e114c4154add8c05ad0944`
+- Source ref: `v2.39.0@59fedc7ebd3f1b623a335ec14736de6f6d8c0331`
 - Source path: `server/routers/ApiRouter.js`
-- Total routes: `198`
-- Read-only routes: `83`
-- Mutating routes: `115`
+- Total routes: `207`
+- Read-only routes: `87`
+- Mutating routes: `120`
 
 ## Routes
 
@@ -30,7 +30,7 @@
 | `GET` | `/backups/:id/apply` | `BackupController.apply` | `BackupController.middleware` | `false` |
 | `GET` | `/backups/:id/download` | `BackupController.download` | `BackupController.middleware` | `false` |
 | `PATCH` | `/backups/path` | `BackupController.updatePath` | `BackupController.middleware` | `true` |
-| `POST` | `/backups/upload` | `BackupController.upload` | `BackupController.middleware` | `true` |
+| `POST` | `/backups/upload` | `BackupController.upload` | `BackupController.middleware, fileUploadParser` | `true` |
 | `POST` | `/cache/items/purge` | `CacheController.purgeItemsCache` |  | `true` |
 | `POST` | `/cache/purge` | `CacheController.purgeCache` |  | `true` |
 | `GET` | `/collections` | `CollectionController.findAll` |  | `false` |
@@ -66,7 +66,7 @@
 | `DELETE` | `/items/:id/cover` | `LibraryItemController.removeCover` | `LibraryItemController.middleware` | `true` |
 | `GET` | `/items/:id/cover` | `LibraryItemController.getCover` |  | `false` |
 | `PATCH` | `/items/:id/cover` | `LibraryItemController.updateCover` | `LibraryItemController.middleware` | `true` |
-| `POST` | `/items/:id/cover` | `LibraryItemController.uploadCover` | `LibraryItemController.middleware` | `true` |
+| `POST` | `/items/:id/cover` | `LibraryItemController.uploadCover` | `LibraryItemController.middleware, requireUploadPermission, fileUploadParser` | `true` |
 | `GET` | `/items/:id/download` | `LibraryItemController.download` | `LibraryItemController.middleware` | `false` |
 | `PATCH` | `/items/:id/ebook/:fileid/status` | `LibraryItemController.updateEbookFileStatus` | `LibraryItemController.middleware` | `true` |
 | `GET` | `/items/:id/ebook/:fileid?` | `LibraryItemController.getEBookFile` | `LibraryItemController.middleware` | `false` |
@@ -117,6 +117,8 @@
 | `POST` | `/libraries/order` | `LibraryController.reorder` |  | `true` |
 | `GET` | `/logger-data` | `MiscController.getLoggerData` |  | `false` |
 | `GET` | `/me` | `MeController.getCurrentUser` |  | `false` |
+| `GET` | `/me/bookmarks` | `MeController.getAllBookmarks` |  | `false` |
+| `GET` | `/me/bookmarks/:libraryItemId` | `MeController.getBookmarksForLibraryItem` |  | `false` |
 | `POST` | `/me/ereader-devices` | `MeController.updateUserEReaderDevices` |  | `true` |
 | `PATCH` | `/me/item/:id/bookmark` | `MeController.updateBookmark` |  | `true` |
 | `POST` | `/me/item/:id/bookmark` | `MeController.createBookmark` |  | `true` |
@@ -125,7 +127,8 @@
 | `GET` | `/me/items-in-progress` | `MeController.getAllLibraryItemsInProgress` |  | `false` |
 | `GET` | `/me/listening-sessions` | `MeController.getListeningSessions` |  | `false` |
 | `GET` | `/me/listening-stats` | `MeController.getListeningStats` |  | `false` |
-| `PATCH` | `/me/password` | `MeController.updatePassword` | `this.auth.authRateLimiter` | `true` |
+| `PATCH` | `/me/password` | `MeController.updatePassword` | `this.auth.passwordChangeRateLimiter` | `true` |
+| `GET` | `/me/progress` | `MeController.getAllMediaProgress` |  | `false` |
 | `DELETE` | `/me/progress/:id` | `MeController.removeMediaProgress` |  | `true` |
 | `GET` | `/me/progress/:id/:episodeId?` | `MeController.getMediaProgress` |  | `false` |
 | `GET` | `/me/progress/:id/remove-from-continue-listening` | `MeController.removeItemFromContinueListening` |  | `false` |
@@ -133,6 +136,8 @@
 | `PATCH` | `/me/progress/batch/update` | `MeController.batchUpdateMediaProgress` |  | `true` |
 | `GET` | `/me/series/:id/readd-to-continue-listening` | `MeController.readdSeriesFromContinueListening` |  | `false` |
 | `GET` | `/me/series/:id/remove-from-continue-listening` | `MeController.removeSeriesFromContinueListening` |  | `false` |
+| `GET` | `/me/sessions` | `MeController.getSessions` |  | `false` |
+| `DELETE` | `/me/sessions/:id` | `MeController.deleteSession` |  | `true` |
 | `GET` | `/me/stats/year/:year` | `MeController.getStatsForYear` |  | `false` |
 | `GET` | `/notificationdata` | `NotificationController.getData` | `NotificationController.middleware` | `false` |
 | `GET` | `/notifications` | `NotificationController.get` | `NotificationController.middleware` | `false` |
@@ -162,6 +167,10 @@
 | `PATCH` | `/podcasts/:id/episode/:episodeId` | `PodcastController.updateEpisode` | `PodcastController.middleware` | `true` |
 | `POST` | `/podcasts/:id/match-episodes` | `PodcastController.quickMatchEpisodes` | `PodcastController.middleware` | `true` |
 | `GET` | `/podcasts/:id/search-episode` | `PodcastController.findEpisode` | `PodcastController.middleware` | `false` |
+| `POST` | `/podcasts/episodes/batch/delete` | `PodcastController.batchDeleteEpisodes` |  | `true` |
+| `POST` | `/podcasts/episodes/batch/download` | `PodcastController.batchDownloadEpisodes` |  | `true` |
+| `POST` | `/podcasts/episodes/batch/get` | `PodcastController.batchGetEpisodes` |  | `true` |
+| `POST` | `/podcasts/episodes/batch/update` | `PodcastController.batchUpdateEpisodes` |  | `true` |
 | `POST` | `/podcasts/feed` | `PodcastController.getPodcastFeed` |  | `true` |
 | `POST` | `/podcasts/opml/create` | `PodcastController.bulkCreatePodcastsFromOpmlFeedUrls` |  | `true` |
 | `POST` | `/podcasts/opml/parse` | `PodcastController.getFeedsFromOPMLText` |  | `true` |
@@ -196,7 +205,7 @@
 | `POST` | `/tools/item/:id/embed-metadata` | `ToolsController.embedAudioFileMetadata` | `ToolsController.middleware` | `true` |
 | `DELETE` | `/tools/item/:id/encode-m4b` | `ToolsController.cancelM4bEncode` | `ToolsController.middleware` | `true` |
 | `POST` | `/tools/item/:id/encode-m4b` | `ToolsController.encodeM4b` | `ToolsController.middleware` | `true` |
-| `POST` | `/upload` | `MiscController.handleUpload` |  | `true` |
+| `POST` | `/upload` | `MiscController.handleUpload` | `requireUploadPermission, fileUploadParser` | `true` |
 | `GET` | `/users` | `UserController.findAll` | `UserController.middleware` | `false` |
 | `POST` | `/users` | `UserController.create` | `UserController.middleware` | `true` |
 | `DELETE` | `/users/:id` | `UserController.delete` | `UserController.middleware` | `true` |

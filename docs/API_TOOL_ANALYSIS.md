@@ -20,20 +20,31 @@ Primary source:
 
 Current generated baseline:
 
-- Source ref: `e70e4b9d40a6251897e114c4154add8c05ad0944`
-- Source commit date: `2026-05-30T20:43:50Z`
+- Source ref: `v2.39.0@59fedc7ebd3f1b623a335ec14736de6f6d8c0331`
+- Source commit date: `2026-12-12T23:40:06Z`
 - Inventory: `docs/api-inventory/generated/abs-api-inventory.json`
-- Route count: 198 total, 83 read-only by HTTP method, 115 mutating by HTTP method
+- Route count: 207 total, 87 read-only by HTTP method, 120 mutating by HTTP method
 
 Useful current route groups observed in `ApiRouter.js`:
 
 - Libraries: `/libraries`, `/libraries/:id`, `/libraries/:id/items`, `/libraries/:id/search`, `/libraries/:id/stats`, `/libraries/:id/scan`, `/libraries/:id/issues`
 - Items: `/items/:id`, `/items/:id/media`, `/items/:id/scan`, `/items/:id/metadata-object`, `/items/:id/file/:fileid`, `/items/:id/ebook/:fileid?`
-- Current user: `/me`, `/me/progress/:libraryItemId/:episodeId?`, `/me/items-in-progress`
+- Current user: `/me`, `/me/progress`, `/me/progress/:libraryItemId/:episodeId?`, `/me/items-in-progress`, `/me/bookmarks`, `/me/sessions`
 - Search: `/search/books`, `/search/authors`, `/search/covers`, `/search/chapters`, `/search/providers`
 - Collections and playlists: `/collections`, `/playlists`
 - Authors and series: `/authors/:id`, `/series/:id`
 - Admin/server: `/settings`, `/tasks`, `/stats/server`, `/api-keys`, `/backups`, `/notifications`, `/tools/*`
+
+## v2.39.0 Review Notes
+
+The v2.39.0 inventory adds current-user auth sessions, all-progress, bookmark-list, and podcast episode batch routes. It removes no routes. Middleware changes are limited to password change and upload-oriented routes; the currently exposed `PATCH /items/:id/cover` JSON cover-path workflow is unchanged. Direct controller diffs on mapped endpoints were permission hardening, validation, socket-emission, or bug-fix changes rather than breaking route removals. Exact-image Docker fixture integration passed against `ghcr.io/advplyr/audiobookshelf:2.39.0`.
+
+Current decisions:
+
+- Keep `GET /me/bookmarks` and `GET /me/bookmarks/:libraryItemId` as token-efficiency optimization candidates. The existing bookmark tool still uses `GET /me` for broader ABS version compatibility.
+- Keep `GET /me/progress` deferred until a bounded all-progress workflow is needed; existing item-specific progress tools remain narrower.
+- Keep `/me/sessions` routes deferred because they manage auth sessions rather than listening sessions and are not part of the current operator workflows.
+- Keep podcast episode batch routes deferred. Batch delete/download/update operations are mutating or network/file-transfer oriented and need a concrete fixture-safe workflow before exposure.
 
 ## Candidate MCP Tools
 
@@ -156,7 +167,7 @@ These are useful but riskier, larger, or less central to MCP-first workflows.
 
 ## Mutating Endpoint Backlog
 
-Current inventory has 115 mutating routes. All future tools mapped to these
+Current inventory has 120 mutating routes. All future tools mapped to these
 routes must require `ABS_READ_ONLY=false`. Destructive routes also require an
 explicit confirmation input, preferably an exact phrase containing the relevant
 ABS ID and an expected affected-record count when the server can preview it.
