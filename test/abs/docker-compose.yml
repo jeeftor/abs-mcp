@@ -2,7 +2,7 @@ name: abs-mcp
 
 services:
   abs-plain:
-    image: ${ABS_IMAGE:-artifacts.mitre.org:8200/ghcr.io/advplyr/audiobookshelf:latest}
+    image: ${ABS_IMAGE:-artifacts.mitre.org:8200/ghcr.io/advplyr/audiobookshelf:2.39.0}
     container_name: abs-mcp-abs-plain
     ports:
       - "${ABS_PLAIN_PORT:-13388}:80"
@@ -16,7 +16,7 @@ services:
     restart: unless-stopped
 
   abs-metadata:
-    image: ${ABS_IMAGE:-artifacts.mitre.org:8200/ghcr.io/advplyr/audiobookshelf:latest}
+    image: ${ABS_IMAGE:-artifacts.mitre.org:8200/ghcr.io/advplyr/audiobookshelf:2.39.0}
     container_name: abs-mcp-abs-metadata
     ports:
       - "${ABS_METADATA_PORT:-13389}:80"

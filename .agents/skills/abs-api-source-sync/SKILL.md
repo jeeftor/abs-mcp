@@ -38,7 +38,9 @@ bounded, typed, agent-safe workflows.
 6. If the MCP tool surface changes materially, rerun the
    `$abs-mcp-comparison` skill so the README comparison and feature-gap
    suggestions stay current.
-7. Run unit tests and relevant fixture round trips.
+7. Run unit tests and relevant fixture round trips against the pinned validated
+   ABS image. Use the `latest` image as a canary, and update the pinned image tag
+   only after validating the reviewed upstream release.
 
 ## MCP Mapping Rules
 

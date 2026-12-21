@@ -39,7 +39,7 @@ Keep the MCP server aligned with Audiobookshelf API changes by reading Audiobook
    - MCP output shape
    - tests
    - docs
-8. Run unit tests and relevant fixture round trips.
+8. Run unit tests and relevant fixture round trips against the pinned validated ABS image. Use the `latest` image as a canary, and update the pinned image tag only after validating the reviewed upstream release.
 9. Summarize API changes and verification results.
 
 ## Required Output

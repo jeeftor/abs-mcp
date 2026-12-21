@@ -108,6 +108,7 @@ class IssueBodyTests(unittest.TestCase):
         self.assertIn("`GET /me/bookmarks`", body)
         self.assertIn("`POST /upload (middleware)`", body)
         self.assertIn("Review checklist", body)
+        self.assertIn("pinned and latest Docker ABS fixture images", body)
 
 
 def make_tarball(name: str, content: bytes) -> bytes:

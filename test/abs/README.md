@@ -10,17 +10,20 @@ It is based on the reusable Docker fixture from `/Users/Shared/Docker/audiobook-
 - Plain server: <http://localhost:13388>
 - Metadata-enabled server: <http://localhost:13389>
 
-The default image pulls the upstream Audiobookshelf image through the corporate proxy:
+The default image pulls the validated upstream Audiobookshelf `2.39.0` image through the corporate proxy:
 
 ```bash
 make abs-dev-up
 ```
 
-Override `ABS_IMAGE` when testing a local Audiobookshelf build or when running outside the corporate proxy:
+Override `ABS_IMAGE` when testing a local Audiobookshelf build, a newer upstream release, or when running outside the corporate proxy:
 
 ```bash
-ABS_IMAGE=ghcr.io/advplyr/audiobookshelf:latest make abs-dev-up
+ABS_IMAGE=ghcr.io/advplyr/audiobookshelf:2.39.0 make abs-dev-up
+ABS_IMAGE=ghcr.io/advplyr/audiobookshelf:latest make abs-dev-reset-scan
 ```
+
+CI runs each integration suite against both the pinned validated image and the moving `latest` image. The pinned jobs provide reproducible release validation; the `latest` jobs act as upstream runtime drift canaries.
 
 ## Layout
 

@@ -52,10 +52,18 @@ jobs:
         include:
           - name: api-fixture
             test: TestABSFixtureLibrariesAndItems
+            abs_image: ghcr.io/advplyr/audiobookshelf:2.39.0
           - name: mcp-stdio-fixture
             test: TestMCPServerAgainstABSFixture
+            abs_image: ghcr.io/advplyr/audiobookshelf:2.39.0
+          - name: api-fixture-latest
+            test: TestABSFixtureLibrariesAndItems
+            abs_image: ghcr.io/advplyr/audiobookshelf:latest
+          - name: mcp-stdio-fixture-latest
+            test: TestMCPServerAgainstABSFixture
+            abs_image: ghcr.io/advplyr/audiobookshelf:latest
     env:
-      ABS_IMAGE: ghcr.io/advplyr/audiobookshelf:latest
+      ABS_IMAGE: ${{ matrix.abs_image }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6

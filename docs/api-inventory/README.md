@@ -44,6 +44,6 @@ The release drift checker writes generated inventory, diff, metadata, and a reus
 make abs-api-release-drift-check
 ```
 
-Normal CI runs `make abs-api-inventory-check` to ensure the committed baseline and generated inventory stay consistent. The `.github/workflows/abs-api-drift.yml` workflow runs the latest-release check daily, uploads the artifacts, and creates or updates one open `abs-api-drift` issue when the latest upstream release differs from the committed baseline.
+Normal CI runs `make abs-api-inventory-check` to ensure the committed baseline and generated inventory stay consistent. Integration CI runs each fixture suite against both the pinned validated ABS image and the moving `latest` image; update the pinned tag only after validating a reviewed upstream release. The `.github/workflows/abs-api-drift.yml` workflow runs the latest-release check daily, uploads the artifacts, and creates or updates one open `abs-api-drift` issue when the latest upstream release differs from the committed baseline.
 
 The generated inventory is an input to MCP tool design. Do not expose every route as a tool. Use `docs/API_TOOL_ANALYSIS.md` to classify routes into tools, resources, prompts, or deferred endpoints.

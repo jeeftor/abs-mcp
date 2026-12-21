@@ -248,7 +248,7 @@ def render_issue_body(metadata: dict[str, Any], diff: dict[str, list[str]]) -> s
         "- [ ] Review the inventory diff and classify added, removed, auth, request-schema, and response-schema changes.",
         "- [ ] Update the typed ABS client, MCP schemas, docs, and tests for any mapped endpoint changes.",
         "- [ ] Decide whether new endpoints should become MCP tools, resources, prompts, or remain deferred.",
-        "- [ ] Validate behavior against the Docker ABS fixture.",
+        "- [ ] Validate behavior against the pinned and latest Docker ABS fixture images; update the pinned image tag in CI and the fixture compose file after successful validation.",
         "- [ ] Update `docs/api-inventory/baseline/abs-api-inventory.json` after the review is complete.",
         "",
         "### Inventory diff summary",
