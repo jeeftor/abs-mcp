@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -181,7 +182,18 @@ func TestMCPServerAgainstABSFixture(t *testing.T) {
 	fixtureDir := integrationFixtureRoot(repoRoot)
 	env := loadFixtureEnv(t, filepath.Join(fixtureDir, ".env.testing"))
 
-	command := exec.CommandContext(ctx, "go", "run", "./cmd/abs-mcp")
+	binaryName := "abs-mcp"
+	if runtime.GOOS == "windows" {
+		binaryName += ".exe"
+	}
+	binaryPath := filepath.Join(t.TempDir(), binaryName)
+	build := exec.CommandContext(ctx, "go", "build", "-o", binaryPath, "./cmd/abs-mcp")
+	build.Dir = repoRoot
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build MCP server for ABS fixture: %v\n%s", err, output)
+	}
+
+	command := exec.CommandContext(ctx, binaryPath)
 	command.Dir = repoRoot
 	command.Env = append(os.Environ(),
 		"ABS_BASE_URL="+env.PlainURL,
